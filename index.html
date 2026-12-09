@@ -8,12 +8,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <div class="loader" id="loader">
     <span>UNO<span class="dot">.</span></span>
@@ -23,7 +25,7 @@
   <header class="navbar">
     <a class="logo" href="#home">UNO<span>.</span></a>
 
-    <button class="menu-toggle" id="menuToggle">☰</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="navLinks" aria-expanded="false">☰</button>
 
     <nav id="navLinks">
       <a href="#about">About</a>
@@ -74,7 +76,7 @@
 
           <div class="image-label">
             <span>01 / OUR FOCUS</span>
-            <strong>Every young person has potential.</strong>
+            <strong>Every young person deserves a voice.</strong>
           </div>
         </div>
 
@@ -109,23 +111,23 @@
 
           <p>
             <strong>Our chosen community:</strong>
-            [Add your community here.]
+            Our group will focus on [the school, neighbourhood or town we selected].
           </p>
 
           <p>
             <strong>The problem:</strong>
-            [Add your selected community problem here.]
+            We are exploring [the specific local challenge young people face] and how it affects their ability to learn, be heard and take part.
           </p>
         </div>
 
       </div>
 
       <div class="photo-strip reveal">
-        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=85" alt="Children learning">
+        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=90" alt="Children learning together in a classroom" loading="lazy" decoding="async">
 
-        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=85" alt="Students working together">
+        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=90" alt="Students sharing ideas around a table" loading="lazy" decoding="async">
 
-        <img src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=900&q=85" alt="Young people collaborating">
+        <img src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1000&q=90" alt="Young people working together on a project" loading="lazy" decoding="async">
       </div>
 
     </section>
@@ -183,34 +185,34 @@
           <span>01</span>
           <div class="card-icon">◎</div>
           <h3>Understand people</h3>
-          <p>Listen to the people affected and learn about their needs and experiences.</p>
+          <p>Speak with young people and the people who support them. Listening to their experiences helps us understand what is working, what is missing and which needs matter most.</p>
         </article>
 
         <article class="approach-card reveal">
           <span>02</span>
           <div class="card-icon">⌘</div>
           <h3>Think creatively</h3>
-          <p>Look at the issue in new ways and come up with ideas that could help.</p>
+          <p>Generate several possible responses instead of settling on the first idea. Then choose a practical option that fits the people, resources and setting involved.</p>
         </article>
 
         <article class="approach-card reveal">
           <span>03</span>
           <div class="card-icon">↗</div>
           <h3>Think critically</h3>
-          <p>Ask questions, check information and consider what may be causing the problem.</p>
+          <p>Check information, compare different viewpoints and look for root causes. This helps us avoid assumptions and build a solution around evidence.</p>
         </article>
 
         <article class="approach-card reveal">
           <span>04</span>
           <div class="card-icon">✳</div>
           <h3>Work together</h3>
-          <p>Share ideas, consider different views and build a solution as a team.</p>
+          <p>Invite young people, families and community partners to contribute. Share responsibilities clearly so the plan reflects different views and can be carried out together.</p>
         </article>
 
       </div>
 
       <p class="small-note">
-        Edit these cards to match the exact thinking approaches covered in your modules.
+        Listening helps us understand the need; creative thinking opens up options; critical thinking tests those options; and teamwork turns the strongest idea into action.
       </p>
 
     </section>
@@ -224,7 +226,7 @@
       <div class="solution-grid">
 
         <div class="solution-image">
-          <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1100&q=85" alt="Young people learning">
+          <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1400&q=90" alt="A team planning a project together" loading="lazy" decoding="async">
 
           <span class="image-stamp">IDEAS<br>IN ACTION ✳</span>
         </div>
@@ -234,17 +236,15 @@
           <h2>Small steps.<br><span>Real progress.</span></h2>
 
           <p>
-            [Describe your group's proposed solution here.
-            Explain what you plan to do, who will benefit
-            and how the community can take part.]
+            Our group proposes [the activity or initiative we will run] for [the young people it will support]. We will shape the plan with participants and local partners, begin with a manageable pilot and use feedback to improve it.
           </p>
 
           <h3>Why it can work</h3>
 
           <ul class="check-list">
-            <li>It responds to a need in the chosen community.</li>
-            <li>It can involve local people and existing resources.</li>
-            <li>It can begin on a small scale and grow over time.</li>
+            <li><strong>It starts with listening.</strong> Community feedback helps us focus on a need that young people and local partners have actually identified.</li>
+            <li><strong>It builds on local strengths.</strong> Schools, youth groups, volunteers and existing spaces can help make activities more reachable and practical.</li>
+            <li><strong>It can be tested and improved.</strong> A small pilot lets us gather feedback, learn what works and adjust before expanding.</li>
           </ul>
 
           <a class="btn btn-lime" href="#implementation">
@@ -277,19 +277,19 @@
         <div class="impact-card reveal">
           <strong>01</strong>
           <h3>More participation</h3>
-          <p>Young people have more chances to share their views and take part.</p>
+          <p>Regular, welcoming activities give young people a real chance to share their views, join community discussions and see how their ideas influence decisions.</p>
         </div>
 
         <div class="impact-card reveal">
           <strong>02</strong>
           <h3>Useful skills</h3>
-          <p>Children and young people gain knowledge and skills that can support their future.</p>
+          <p>Practical sessions can strengthen communication, teamwork, digital confidence and problem-solving skills that young people can use in school, work and everyday life.</p>
         </div>
 
         <div class="impact-card reveal">
           <strong>03</strong>
           <h3>Stronger community</h3>
-          <p>People work together to understand issues and create positive change.</p>
+          <p>Young people, families, educators and local organisations can build trust by planning together, sharing responsibility and learning from one another.</p>
         </div>
 
       </div>
@@ -310,7 +310,7 @@
           <span>STEP 01</span>
           <div>
             <h3>Learn about the community</h3>
-            <p>Gather information and listen to the people affected by the problem.</p>
+            <p>Talk with young people and local partners through short interviews, group discussions or surveys. Record the needs they identify and use that evidence to set a clear starting point.</p>
           </div>
         </div>
 
@@ -318,7 +318,7 @@
           <span>STEP 02</span>
           <div>
             <h3>Plan the solution</h3>
-            <p>Agree on activities, resources, roles and a realistic timeline.</p>
+            <p>Co-design activities with young people, then agree on goals, roles, materials, a budget and dates. Check that the plan is safe, inclusive and realistic for the community.</p>
           </div>
         </div>
 
@@ -326,7 +326,7 @@
           <span>STEP 03</span>
           <div>
             <h3>Put the plan into action</h3>
-            <p>Work with community members and carry out the planned activities.</p>
+            <p>Run a small pilot with local partners, share clear information about how to join and make reasonable adjustments so different young people can participate.</p>
           </div>
         </div>
 
@@ -334,7 +334,7 @@
           <span>STEP 04</span>
           <div>
             <h3>Review the results</h3>
-            <p>Collect feedback, check what has changed and identify what can improve.</p>
+            <p>Ask participants what helped and what should change. Compare attendance and feedback with the goals, share what you learned and decide together whether to adapt or expand.</p>
           </div>
         </div>
 
@@ -360,32 +360,32 @@
       <div class="program-grid">
 
         <article class="program-card reveal">
-          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=85" alt="Digital skills learning">
+          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=90" alt="Young people building digital skills together" loading="lazy" decoding="async">
 
           <div>
             <span>PROGRAM 01</span>
             <h3>Skills and learning</h3>
-            <p>Learning activities that help young people build useful skills.</p>
+            <p>Hands-on workshops can develop digital confidence, communication and problem-solving. Activities should match participants' interests and give them time to practise what they learn.</p>
           </div>
         </article>
 
         <article class="program-card reveal">
-          <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=800&q=85" alt="Youth discussion">
+          <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1000&q=90" alt="Young people taking part in a discussion" loading="lazy" decoding="async">
 
           <div>
             <span>PROGRAM 02</span>
             <h3>Youth voices</h3>
-            <p>Spaces where young people can share ideas and take part in discussions.</p>
+            <p>Facilitated forums or youth clubs can give young people a safe, respectful space to raise concerns, discuss ideas and contribute to decisions that affect them.</p>
           </div>
         </article>
 
         <article class="program-card reveal">
-          <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=85" alt="Children learning together">
+          <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=90" alt="Children learning and creating together" loading="lazy" decoding="async">
 
           <div>
             <span>PROGRAM 03</span>
             <h3>Child development</h3>
-            <p>Activities that support children's learning, confidence and growth.</p>
+            <p>Age-appropriate creative and learning activities can help children build confidence, curiosity and social skills in an encouraging environment.</p>
           </div>
         </article>
 
@@ -521,6 +521,7 @@
           <span>07</span>
           <h3>Kojo Bobbie-Sarfo</h3>
           <p>Computer Science</p>
+          <a class="member-link" href="https://bobbieportfolio.vercel.app/#contact" target="_blank" rel="noopener noreferrer" aria-label="Visit Kojo Bobbie-Sarfo's portfolio">View portfolio</a>
         </article>
 
         <article class="member-card reveal">
@@ -590,6 +591,8 @@
       © <span id="year"></span> UNO Group Project.
       Built for our assessment.
     </small>
+
+    <span class="designer-credit">Designed by Bobbie</span>
 
   </footer>
 

@@ -1,80 +1,93 @@
-
-// LOADING SCREEN
-
-window.addEventListener("load", () => {
-
-    setTimeout(() => {
-
-        document.getElementById("loader").classList.add("hide");
-
-    }, 650);
-
-});
-
-
-// MOBILE NAVIGATION MENU
-
 const menuToggle = document.getElementById("menuToggle");
-
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", () => {
+if (menuToggle && navLinks) {
+    const setMenuOpen = (isOpen) => {
+        navLinks.classList.toggle("open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    };
 
-    navLinks.classList.toggle("open");
-
-    menuToggle.textContent =
-        navLinks.classList.contains("open") ? "✕" : "☰";
-
-});
-
-
-// CLOSE MENU AFTER CLICKING A LINK
-
-document.querySelectorAll("#navLinks a").forEach(link => {
-
-    link.addEventListener("click", () => {
-
-        navLinks.classList.remove("open");
-
-        menuToggle.textContent = "☰";
-
+    menuToggle.addEventListener("click", () => {
+        setMenuOpen(!navLinks.classList.contains("open"));
     });
 
+    navLinks.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && navLinks.classList.contains("open")) {
+            setMenuOpen(false);
+            menuToggle.focus();
+        }
+    });
+}
+
+window.addEventListener("load", () => {
+    const loader = document.getElementById("loader");
+
+    if (loader) {
+        setTimeout(() => loader.classList.add("hide"), 650);
+    }
 });
-
-
-// SCROLL ANIMATIONS
 
 const revealItems = document.querySelectorAll(".reveal");
 
-const observer = new IntersectionObserver((entries) => {
+if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("show");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
 
-    entries.forEach(entry => {
+    revealItems.forEach(item => revealObserver.observe(item));
+} else {
+    revealItems.forEach(item => item.classList.add("show"));
+}
 
-        if (entry.isIntersecting) {
+const navSections = document.querySelectorAll("main section[id]");
+const sectionLinks = document.querySelectorAll("#navLinks a[href^='#']");
 
-            entry.target.classList.add("show");
+if ("IntersectionObserver" in window && navSections.length && sectionLinks.length) {
+    const activeSectionObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) {
+                return;
+            }
 
-            observer.unobserve(entry.target);
+            sectionLinks.forEach(link => {
+                if (link.hash === `#${entry.target.id}`) {
+                    link.setAttribute("aria-current", "location");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            });
+        });
+    }, { rootMargin: "-25% 0px -65% 0px" });
 
-        }
+    navSections.forEach(section => activeSectionObserver.observe(section));
+}
 
-    });
+const scrollProgress = document.getElementById("scrollProgress");
 
-}, {
+function updateScrollProgress() {
+    if (!scrollProgress) {
+        return;
+    }
 
-    threshold: 0.12
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+    scrollProgress.style.setProperty("--scroll-progress", String(Math.min(progress, 1)));
+}
 
-});
-
-revealItems.forEach(item => {
-
-    observer.observe(item);
-
-});
-
-
-// AUTOMATIC FOOTER YEAR
+window.addEventListener("scroll", updateScrollProgress, { passive: true });
+window.addEventListener("resize", updateScrollProgress);
+updateScrollProgress();
 
 const yearElement = document.getElementById("year");
 
