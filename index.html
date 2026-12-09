@@ -34,6 +34,7 @@
       <a href="#impact">Impact</a>
       <a href="#programs">Programs</a>
       <a href="#team">Our Team</a>
+      <a href="#posts">Posts</a>
       <a class="nav-button" href="#project">Final Project ↗</a>
     </nav>
   </header>
@@ -535,13 +536,67 @@
     </section>
 
 
+    <!-- COMMUNITY POSTS SECTION -->
+    <section class="community-posts section-pad" id="posts">
+
+      <div class="section-tag">10 / GROUP POSTS</div>
+
+      <div class="community-heading">
+        <div>
+          <h2>Updates from<br><span>our team.</span></h2>
+          <p>Posts are public. Anyone can create an account, but only UNO admins can publish or remove posts.</p>
+        </div>
+
+        <div class="account-actions">
+          <button class="btn btn-dark" id="accountToggle" type="button">Sign in / create account</button>
+          <button class="btn btn-dark" id="signOutButton" type="button" hidden>Sign out</button>
+        </div>
+      </div>
+
+      <p class="account-status" id="accountStatus" role="status" aria-live="polite">Checking account service…</p>
+      <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite" hidden></p>
+
+      <form class="account-form" id="authForm" hidden>
+        <h3 id="authFormTitle">Sign in</h3>
+
+        <label for="authEmail">Email</label>
+        <input id="authEmail" name="email" type="email" autocomplete="email" required>
+
+        <label for="authPassword">Password</label>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>
+
+        <div class="account-form-actions">
+          <button class="btn btn-dark" id="authSubmit" type="submit">Sign in</button>
+          <button class="auth-mode-toggle" id="authModeToggle" type="button">Create an account</button>
+        </div>
+      </form>
+
+      <form class="admin-post-form" id="adminPostForm" hidden>
+        <h3>Admin tools</h3>
+
+        <label for="postTitle">Post title</label>
+        <input id="postTitle" name="title" type="text" maxlength="120" required>
+
+        <label for="postBody">Post</label>
+        <textarea id="postBody" name="body" rows="5" maxlength="5000" required></textarea>
+
+        <button class="btn btn-dark" type="submit">Publish post</button>
+      </form>
+
+      <div class="posts-list" id="postsList" aria-live="polite">
+        <p class="posts-empty">Posts will appear once Firebase is configured.</p>
+      </div>
+
+    </section>
+
+
     <!-- FINAL PROJECT SECTION -->
     <section class="project-upload section-pad" id="project">
 
       <div class="upload-panel">
 
         <div>
-          <div class="section-tag light">10 / FINAL PROJECT</div>
+          <div class="section-tag light">11 / FINAL PROJECT</div>
 
           <h2>Our work.<br><span>Our story.</span></h2>
 
@@ -590,6 +645,7 @@
   </footer>
 
   <script src="script.js"></script>
+  <script type="module" src="auth.js"></script>
 
 </body>
 </html>

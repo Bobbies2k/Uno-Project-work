@@ -1,0 +1,4 @@
+tools/admin/node_modules/
+*service-account*.json
+serviceAccountKey*.json
+*-firebase-adminsdk-*.json

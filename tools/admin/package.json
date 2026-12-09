@@ -1,0 +1,11 @@
+{
+  "name": "uno-project-admin-tools",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "set-admin": "node set-admin.cjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
