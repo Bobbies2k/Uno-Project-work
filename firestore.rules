@@ -17,7 +17,8 @@ service cloud.firestore {
           'title',
           'body',
           'authorUid',
-          'createdAt'
+          'createdAt',
+          'media'
         ])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
@@ -26,7 +27,36 @@ service cloud.firestore {
         && request.resource.data.body.size() > 0
         && request.resource.data.body.size() <= 5000
         && request.resource.data.authorUid is string
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+        && (!('media' in request.resource.data)
+          || (request.resource.data.media is list
+            && request.resource.data.media.size() <= 5));
+    }
+
+    function validPushSubscription() {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'endpoint',
+          'p256dh',
+          'auth',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'endpoint',
+          'p256dh',
+          'auth',
+          'updatedAt'
+        ])
+        && request.resource.data.uid is string
+        && request.resource.data.endpoint is string
+        && request.resource.data.endpoint.size() <= 2048
+        && request.resource.data.endpoint.matches('https://.*')
+        && request.resource.data.p256dh is string
+        && request.resource.data.p256dh.size() <= 128
+        && request.resource.data.auth is string
+        && request.resource.data.auth.size() <= 128
+        && request.resource.data.updatedAt is timestamp;
     }
 
     match /posts/{postId} {
@@ -35,6 +65,22 @@ service cloud.firestore {
         && validPost()
         && request.resource.data.authorUid == request.auth.uid;
       allow delete: if isAdmin();
+    }
+
+    match /pushSubscriptions/{subscriptionId} {
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && validPushSubscription()
+        && subscriptionId.matches('[a-f0-9]{64}');
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && validPushSubscription()
+        && subscriptionId.matches('[a-f0-9]{64}');
+      allow delete: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
     }
 
     match /{document=**} {

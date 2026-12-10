@@ -11,10 +11,47 @@ const authEmail = document.getElementById("authEmail");
 const authPassword = document.getElementById("authPassword");
 const authSubmit = document.getElementById("authSubmit");
 const authModeToggle = document.getElementById("authModeToggle");
+const pushNotificationsButton = document.getElementById("pushNotificationsButton");
+const pushNotificationStatus = document.getElementById("pushNotificationStatus");
 const adminPostForm = document.getElementById("adminPostForm");
 const postTitle = document.getElementById("postTitle");
 const postBody = document.getElementById("postBody");
+const postMedia = document.getElementById("postMedia");
+const postMediaHelp = document.getElementById("postMediaHelp");
 const postsList = document.getElementById("postsList");
+const MAX_MEDIA_FILES = 5;
+const MAX_MEDIA_FILE_SIZE = 25 * 1024 * 1024;
+const vercelBlobClientUrl = "https://esm.sh/@vercel/blob@2.9.0/client";
+const mediaTypesByExtension = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".heic": "image/heic",
+    ".heif": "image/heif",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".mov": "video/quicktime",
+    ".mpeg": "video/mpeg",
+    ".mpg": "video/mpeg",
+    ".mp3": "audio/mpeg",
+    ".m4a": "audio/mp4",
+    ".wav": "audio/wav",
+    ".ogg": "audio/ogg",
+    ".aac": "audio/aac",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".rtf": "application/rtf",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+};
+const pushPreferenceKey = `uno-post-notifications-enabled:${firebaseConfig.projectId}`;
 
 const requiredElements = [
     accountToggle,
@@ -27,9 +64,13 @@ const requiredElements = [
     authPassword,
     authSubmit,
     authModeToggle,
+    pushNotificationsButton,
+    pushNotificationStatus,
     adminPostForm,
     postTitle,
     postBody,
+    postMedia,
+    postMediaHelp,
     postsList
 ];
 
@@ -65,6 +106,7 @@ function createMessage(message, className) {
 async function initializeAccountService() {
     let auth;
     let database;
+    let app;
     let authSdk;
     let firestoreSdk;
 
@@ -76,7 +118,7 @@ async function initializeAccountService() {
         ]);
         authSdk = loadedAuthSdk;
         firestoreSdk = loadedFirestoreSdk;
-        const app = appSdk.initializeApp(firebaseConfig);
+        app = appSdk.initializeApp(firebaseConfig);
         auth = authSdk.getAuth(app);
         database = firestoreSdk.getFirestore(app);
     } catch (error) {
@@ -95,25 +137,165 @@ async function initializeAccountService() {
         signOut
     } = authSdk;
     const {
-        addDoc,
         collection,
         deleteDoc,
         doc,
+        getDoc,
         onSnapshot,
         orderBy,
         query,
-        serverTimestamp
+        serverTimestamp,
+        setDoc
     } = firestoreSdk;
 
     let authMode = "signin";
     let currentUser = null;
     let isAdmin = false;
     let latestPostsSnapshot = null;
+    let currentPushSubscriptionId = null;
+    let pushNotificationsEnabled = false;
 
     function showFeedback(message, type) {
         authFeedback.textContent = message;
         authFeedback.className = `auth-feedback${type ? ` is-${type}` : ""}`;
         authFeedback.hidden = !message;
+    }
+
+    function showPushFeedback(message, type) {
+        pushNotificationStatus.textContent = message;
+        pushNotificationStatus.className = `push-notification-status${type ? ` is-${type}` : ""}`;
+        pushNotificationStatus.hidden = !message;
+    }
+
+    function setPushButtonState(enabled) {
+        pushNotificationsEnabled = enabled;
+        pushNotificationsButton.textContent = enabled
+            ? "Disable post notifications"
+            : "Enable post notifications";
+        pushNotificationsButton.setAttribute("aria-pressed", String(enabled));
+    }
+
+    function hasSavedPushPreference() {
+        try {
+            return localStorage.getItem(pushPreferenceKey) === "true";
+        } catch (error) {
+            console.error("The browser notification preference could not be read.", error);
+            return false;
+        }
+    }
+
+    function getPostMediaContentType(file) {
+        const extensionStart = file.name.lastIndexOf(".");
+        if (extensionStart < 0) {
+            return null;
+        }
+        return mediaTypesByExtension[file.name.slice(extensionStart).toLowerCase()] || null;
+    }
+
+    function decodeApplicationServerKey(value) {
+        const padding = "=".repeat((4 - value.length % 4) % 4);
+        const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+        return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+    }
+
+    async function getPushSubscriptionId(endpoint) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint));
+        return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function savePushSubscription(subscription) {
+        const subscriptionData = subscription.toJSON();
+        if (!subscriptionData.endpoint || !subscriptionData.keys?.p256dh || !subscriptionData.keys?.auth) {
+            throw new Error("The browser returned an incomplete push subscription.");
+        }
+
+        const subscriptionId = await getPushSubscriptionId(subscriptionData.endpoint);
+        const subscriptionReference = doc(database, "pushSubscriptions", subscriptionId);
+        await setDoc(subscriptionReference, {
+            uid: currentUser.uid,
+            endpoint: subscriptionData.endpoint,
+            p256dh: subscriptionData.keys.p256dh,
+            auth: subscriptionData.keys.auth,
+            updatedAt: serverTimestamp()
+        });
+
+        try {
+            localStorage.setItem(pushPreferenceKey, "true");
+        } catch (error) {
+            try {
+                await deleteDoc(subscriptionReference);
+                await subscription.unsubscribe();
+            } catch (cleanupError) {
+                console.error("The notification subscription could not be rolled back after local storage failed.", cleanupError);
+            }
+            throw new Error(`The browser could not save your notification preference: ${error.message}`);
+        }
+
+        currentPushSubscriptionId = subscriptionId;
+        setPushButtonState(true);
+        showPushFeedback("Post notifications are enabled on this browser.", "success");
+    }
+
+    async function enablePushNotifications({ requestPermission = false } = {}) {
+        if (!currentUser) {
+            throw new Error("Sign in before enabling post notifications.");
+        }
+        if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+            throw new Error("This browser does not support web push notifications.");
+        }
+        if (!firebaseConfig.webPushPublicKey || !firebaseConfig.webPushPublicKey.trim()) {
+            throw new Error("The site owner still needs to configure the Web Push public key.");
+        }
+
+        let permission = Notification.permission;
+        if (requestPermission && permission === "default") {
+            permission = await Notification.requestPermission();
+        }
+        if (permission !== "granted") {
+            throw new Error(permission === "denied"
+                ? "Notifications are blocked in this browser. Allow them in browser settings to continue."
+                : "Allow notifications in the browser prompt to continue.");
+        }
+
+        const serviceWorkerRegistration = await navigator.serviceWorker.register("/service-worker.js");
+        let subscription = await serviceWorkerRegistration.pushManager.getSubscription();
+        if (!subscription) {
+            subscription = await serviceWorkerRegistration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: decodeApplicationServerKey(firebaseConfig.webPushPublicKey)
+            });
+        }
+        await savePushSubscription(subscription);
+    }
+
+    async function disablePushNotifications() {
+        if (!currentUser) {
+            throw new Error("Sign in before disabling post notifications.");
+        }
+        const serviceWorkerRegistration = await navigator.serviceWorker.getRegistration("/");
+        const subscription = serviceWorkerRegistration
+            ? await serviceWorkerRegistration.pushManager.getSubscription()
+            : null;
+
+        if (subscription) {
+            const subscriptionId = await getPushSubscriptionId(subscription.endpoint);
+            const subscriptionReference = doc(database, "pushSubscriptions", subscriptionId);
+            const savedSubscription = await getDoc(subscriptionReference);
+            if (savedSubscription.exists() && savedSubscription.data().uid === currentUser.uid) {
+                await deleteDoc(subscriptionReference);
+            }
+            await subscription.unsubscribe();
+        }
+
+        try {
+            localStorage.removeItem(pushPreferenceKey);
+        } catch (error) {
+            console.error("The notification preference could not be removed from this browser.", error);
+            throw new Error(`The browser could not clear its saved notification settings: ${error.message}`);
+        }
+        currentPushSubscriptionId = null;
+        setPushButtonState(false);
+        showPushFeedback("Post notifications are disabled on this browser.", "success");
     }
 
     function setAuthMode(mode) {
@@ -124,6 +306,62 @@ async function initializeAccountService() {
         authModeToggle.textContent = isSignUp ? "Already registered? Sign in" : "Create an account";
         authPassword.autocomplete = isSignUp ? "new-password" : "current-password";
         showFeedback("", "");
+    }
+
+    function isTrustedBlobUrl(value) {
+        try {
+            const url = new URL(value);
+            return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com");
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function renderPostMedia(card, mediaItems) {
+        if (!Array.isArray(mediaItems) || mediaItems.length === 0) {
+            return;
+        }
+
+        const mediaContainer = document.createElement("div");
+        mediaContainer.className = "post-media";
+        card.append(mediaContainer);
+
+        mediaItems.forEach(item => {
+            const attachment = document.createElement("div");
+            mediaContainer.append(attachment);
+
+            if (!item || typeof item.url !== "string" || !isTrustedBlobUrl(item.url)) {
+                attachment.append(createMessage("This attachment has invalid file information.", "post-media-error"));
+                return;
+            }
+
+            if (typeof item.type === "string" && item.type.startsWith("image/")) {
+                const image = document.createElement("img");
+                image.src = item.url;
+                image.alt = typeof item.name === "string" ? item.name : "Post image";
+                image.loading = "lazy";
+                attachment.append(image);
+            } else if (typeof item.type === "string" && item.type.startsWith("video/")) {
+                const video = document.createElement("video");
+                video.controls = true;
+                video.preload = "metadata";
+                video.src = item.url;
+                attachment.append(video);
+            } else if (typeof item.type === "string" && item.type.startsWith("audio/")) {
+                const audio = document.createElement("audio");
+                audio.controls = true;
+                audio.preload = "metadata";
+                audio.src = item.url;
+                attachment.append(audio);
+            } else {
+                const link = document.createElement("a");
+                link.href = item.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = `Open attachment: ${typeof item.name === "string" ? item.name : "Post attachment"}`;
+                attachment.append(link);
+            }
+        });
     }
 
     function renderPosts(snapshot) {
@@ -157,6 +395,7 @@ async function initializeAccountService() {
             const body = document.createElement("p");
             body.textContent = post.body;
             card.append(body);
+            renderPostMedia(card, post.media);
 
             if (isAdmin) {
                 const deleteButton = document.createElement("button");
@@ -173,6 +412,26 @@ async function initializeAccountService() {
         postsList.replaceChildren(...cards);
     }
 
+    async function callAdminApi(endpoint, payload) {
+        if (!currentUser) {
+            throw new Error("Sign in before using this feature.");
+        }
+        const idToken = await currentUser.getIdToken();
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${idToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || `The server request failed (${response.status}).`);
+        }
+        return result;
+    }
+
     async function removePost(postId) {
         if (!currentUser || !isAdmin) {
             showFeedback("Only admins can remove posts.", "error");
@@ -184,6 +443,15 @@ async function initializeAccountService() {
         }
 
         try {
+            const postSnapshot = latestPostsSnapshot?.docs.find(item => item.id === postId);
+            const mediaItems = postSnapshot?.data().media;
+            if (Array.isArray(mediaItems) && mediaItems.length > 0) {
+                const urls = mediaItems.map(item => item?.url);
+                if (urls.some(url => typeof url !== "string" || !isTrustedBlobUrl(url))) {
+                    throw new Error("A post attachment has invalid file information.");
+                }
+                await callAdminApi("/api/blob-delete", { urls });
+            }
             await deleteDoc(doc(database, "posts", postId));
             showFeedback("Post removed.", "success");
         } catch (error) {
@@ -200,6 +468,22 @@ async function initializeAccountService() {
 
     authModeToggle.addEventListener("click", () => {
         setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+
+    pushNotificationsButton.addEventListener("click", async () => {
+        pushNotificationsButton.disabled = true;
+        try {
+            if (pushNotificationsEnabled) {
+                await disablePushNotifications();
+            } else {
+                await enablePushNotifications({ requestPermission: true });
+            }
+        } catch (error) {
+            console.error("Browser post notification settings could not be changed.", error);
+            showPushFeedback(error.message, "error");
+        } finally {
+            pushNotificationsButton.disabled = false;
+        }
     });
 
     authForm.addEventListener("submit", async event => {
@@ -238,6 +522,14 @@ async function initializeAccountService() {
     });
 
     signOutButton.addEventListener("click", async () => {
+        if (pushNotificationsEnabled || currentPushSubscriptionId) {
+            try {
+                await disablePushNotifications();
+            } catch (error) {
+                showPushFeedback(error.message, "error");
+                return;
+            }
+        }
         try {
             await signOut(auth);
             showFeedback("Signed out.", "success");
@@ -255,25 +547,88 @@ async function initializeAccountService() {
 
         const title = postTitle.value.trim();
         const body = postBody.value.trim();
+        const files = Array.from(postMedia.files || []);
         if (!title || !body) {
             showFeedback("Enter both a title and post text.", "error");
+            return;
+        }
+        if (files.length > MAX_MEDIA_FILES) {
+            showFeedback(`Attach no more than ${MAX_MEDIA_FILES} files to a post.`, "error");
+            return;
+        }
+        const filesToUpload = files.map(file => ({
+            file,
+            contentType: getPostMediaContentType(file)
+        }));
+        const invalidFile = filesToUpload.find(({ file, contentType }) => {
+            return !contentType || file.size === 0 || file.size > MAX_MEDIA_FILE_SIZE;
+        });
+        if (invalidFile) {
+            showFeedback(!invalidFile.contentType
+                ? `${invalidFile.file.name} is not a supported image, video, audio file, or document.`
+                : `${invalidFile.file.name} must be between 1 byte and 25 MB.`, "error");
             return;
         }
 
         const submitButton = adminPostForm.querySelector('button[type="submit"]');
         submitButton.disabled = true;
 
+        const postReference = doc(collection(database, "posts"));
+        const uploadedBlobUrls = [];
         try {
-            await addDoc(collection(database, "posts"), {
+            const media = [];
+            for (const { file, contentType } of filesToUpload) {
+                const { upload } = await import(vercelBlobClientUrl);
+                const idToken = await currentUser.getIdToken();
+                const safeFileName = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 100) || "attachment";
+                const blob = await upload(`post-media/${postReference.id}/${crypto.randomUUID()}-${safeFileName}`, file, {
+                    access: "public",
+                    contentType,
+                    handleUploadUrl: "/api/blob-upload",
+                    clientPayload: JSON.stringify({ idToken })
+                });
+                uploadedBlobUrls.push(blob.url);
+                media.push({
+                    name: file.name,
+                    url: blob.url,
+                    pathname: blob.pathname,
+                    type: contentType,
+                    size: file.size
+                });
+            }
+
+            const postData = {
                 title,
                 body,
                 authorUid: currentUser.uid,
                 createdAt: serverTimestamp()
-            });
+            };
+            if (media.length > 0) {
+                postData.media = media;
+            }
+            await setDoc(postReference, postData);
             adminPostForm.reset();
             showFeedback("Post published.", "success");
+            try {
+                await callAdminApi("/api/push", { title });
+            } catch (error) {
+                console.error("The post was published, but push notifications could not be sent.", error);
+                showFeedback(`Post published, but notifications could not be sent: ${error.message}`, "error");
+            }
         } catch (error) {
-            showFeedback(`The post could not be published: ${error.message}`, "error");
+            const cleanupErrors = [];
+            if (uploadedBlobUrls.length > 0) {
+                try {
+                    await callAdminApi("/api/blob-delete", { urls: uploadedBlobUrls });
+                } catch (cleanupError) {
+                    cleanupErrors.push(cleanupError);
+                    console.error("Uploaded attachments could not be removed after post publishing failed.", cleanupError);
+                }
+            }
+            const cleanupMessage = cleanupErrors.length > 0
+                ? ` ${uploadedBlobUrls.length} uploaded file(s) may need manual cleanup.`
+                : "";
+            showFeedback(`The post could not be published: ${error.message}.${cleanupMessage}`, "error");
         } finally {
             submitButton.disabled = false;
         }
@@ -310,8 +665,27 @@ async function initializeAccountService() {
 
         accountToggle.hidden = Boolean(user);
         signOutButton.hidden = !user;
+        pushNotificationsButton.hidden = !user;
         authForm.hidden = true;
         adminPostForm.hidden = !isAdmin;
+        if (!user) {
+            currentPushSubscriptionId = null;
+            setPushButtonState(false);
+            showPushFeedback("", "");
+        } else {
+            const shouldRestorePush = hasSavedPushPreference();
+            setPushButtonState(false);
+            if (shouldRestorePush && "Notification" in window && Notification.permission === "granted") {
+                pushNotificationsButton.disabled = true;
+                enablePushNotifications().catch(error => {
+                    console.error("The saved browser notification subscription could not be restored.", error);
+                    setPushButtonState(false);
+                    showPushFeedback(`Post notifications could not be restored: ${error.message}`, "error");
+                }).finally(() => {
+                    pushNotificationsButton.disabled = false;
+                });
+            }
+        }
         if (latestPostsSnapshot) {
             renderPosts(latestPostsSnapshot);
         }

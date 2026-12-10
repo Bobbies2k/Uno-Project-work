@@ -1,4 +1,9 @@
-tools/admin/node_modules/
+node_modules/
+.env.local
+.vercel/
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
 *service-account*.json
 serviceAccountKey*.json
 *-firebase-adminsdk-*.json

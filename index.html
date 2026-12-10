@@ -549,12 +549,14 @@
 
         <div class="account-actions">
           <button class="btn btn-dark" id="accountToggle" type="button">Sign in / create account</button>
+          <button class="btn btn-dark" id="pushNotificationsButton" type="button" hidden>Enable post notifications</button>
           <button class="btn btn-dark" id="signOutButton" type="button" hidden>Sign out</button>
         </div>
       </div>
 
       <p class="account-status" id="accountStatus" role="status" aria-live="polite">Checking account service…</p>
       <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite" hidden></p>
+      <p class="push-notification-status" id="pushNotificationStatus" role="status" aria-live="polite" hidden></p>
 
       <form class="account-form" id="authForm" hidden>
         <h3 id="authFormTitle">Sign in</h3>
@@ -579,6 +581,11 @@
 
         <label for="postBody">Post</label>
         <textarea id="postBody" name="body" rows="5" maxlength="5000" required></textarea>
+
+        <label for="postMedia">Attachments</label>
+        <input id="postMedia" name="media" type="file" multiple
+          accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/heic,image/heif,video/mp4,video/webm,video/quicktime,video/mpeg,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg,audio/webm,audio/aac,.pdf,.txt,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+        <p class="media-upload-help" id="postMediaHelp">Up to 5 images, videos, audio files, or documents; 25 MB per file.</p>
 
         <button class="btn btn-dark" type="submit">Publish post</button>
       </form>
