@@ -4,5 +4,5 @@
   <circle cx="256" cy="256" r="132" fill="#d7f56b"/>
   <path d="M256 158v196M158 256h196" stroke="#17243b" stroke-width="28" stroke-linecap="round"/>
   <circle cx="256" cy="256" r="54" fill="#ff765e"/>
-  <text x="256" y="292" text-anchor="middle" font-family="Arial,sans-serif" font-size="92" font-weight="800" fill="#ffffff">U</text>
+  <text x="256" y="281" text-anchor="middle" font-family="Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="1" fill="#ffffff">UNO</text>
 </svg>
