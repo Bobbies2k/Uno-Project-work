@@ -2058,6 +2058,28 @@ button:focus-visible {
     }
 }
 
+/* 3D IDLE ANIMATION OVERLAY */
+
+#webglOverlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 50;
+    display: none;
+    pointer-events: none;
+}
+
+#webglOverlay.is-visible {
+    display: block;
+}
+
+#webglOverlay canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 /* REDUCED MOTION ACCESSIBILITY */
 
 @media(prefers-reduced-motion:reduce) {
@@ -2074,5 +2096,9 @@ button:focus-visible {
     .reveal {
         opacity: 1;
         transform: none;
+    }
+
+    #webglOverlay {
+        display: none !important;
     }
 }
