@@ -223,6 +223,73 @@ nav a[aria-current="location"]::after {
     flex-wrap: wrap;
 }
 
+.hero-video-card {
+    width: min(100%,520px);
+    margin-top: 30px;
+    padding: 16px;
+    border: 1px solid rgba(103,88,232,.16);
+    border-radius: 22px;
+    background: rgba(255,255,255,.86);
+    box-shadow: 0 20px 55px rgba(23,36,59,.1);
+}
+
+.hero-video-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 13px;
+}
+
+.hero-video-kicker {
+    color: var(--purple);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.hero-video-heading h2 {
+    margin-top: 4px;
+    font: 700 1.35rem/1.1 "Outfit", sans-serif;
+    letter-spacing: -.04em;
+}
+
+.hero-video-heading h2 span {
+    color: var(--purple);
+}
+
+.hero-video-tag {
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: #f0efff;
+    color: var(--purple);
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    white-space: nowrap;
+}
+
+.hero-video-frame {
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    border-radius: 14px;
+    background: #111b30;
+}
+
+.hero-video-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.hero-video-caption {
+    margin: 11px 2px 0;
+    color: #777987;
+    font-size: .72rem;
+    line-height: 1.5;
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -1719,71 +1786,48 @@ h2 span {
 }
 
 .campaign-flyer {
-    padding: 28px;
-    border: 8px solid #fff;
-    border-radius: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,.55);
+    border-top: 5px solid var(--lime);
+    border-radius: 18px;
     background: #fbf6e8;
     color: var(--ink);
     box-shadow: 0 22px 45px #0004;
     transform: rotate(1deg);
 }
 
-.flyer-kicker {
-    margin-bottom: 12px;
-    color: #566177;
-    font-size: .62rem;
+.campaign-flyer-image {
+    overflow: hidden;
+    border: 1px solid #e8e1d3;
+    border-radius: 12px;
+    background: #e9eff6;
+}
+
+.campaign-flyer-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.campaign-flyer-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 5px 3px;
+}
+
+.campaign-flyer-caption span {
+    color: #657087;
+    font-size: .6rem;
     font-weight: 700;
     letter-spacing: .1em;
 }
 
-.campaign-flyer h3 {
+.campaign-flyer-caption strong {
     color: var(--ink);
-    font: 900 clamp(2.2rem,4vw,3.7rem)/.9 "Outfit", sans-serif;
-    letter-spacing: -.05em;
-}
-
-.campaign-flyer h3 span {
-    color: #6758e8;
-}
-
-.flyer-road-art {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: 18px 0;
-}
-
-.flyer-slogan {
-    padding: 13px;
-    background: var(--ink);
-    color: #fff;
-    font: 800 .88rem/1.45 "Outfit", sans-serif;
-    letter-spacing: .025em;
-}
-
-.flyer-message {
-    margin: 14px 0;
-    color: #4e5e75;
-    font-size: .82rem;
-    line-height: 1.6;
-}
-
-.flyer-callout {
-    padding: 11px;
-    background: var(--lime);
-    color: var(--ink);
-    font-size: .68rem;
-    font-weight: 800;
-    letter-spacing: .06em;
-    text-align: center;
-}
-
-.flyer-audience {
-    margin-top: 12px;
-    color: #566177;
-    font-size: .62rem;
-    font-weight: 700;
-    text-align: center;
+    font: 700 1rem "Outfit", sans-serif;
 }
 
 /* FOOTER */
