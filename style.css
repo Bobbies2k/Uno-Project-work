@@ -1052,6 +1052,56 @@ h2 span {
     font-weight: 700;
 }
 
+.technology-section {
+    margin-top: 70px;
+    padding: 38px;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.technology-heading {
+    margin-bottom: 24px;
+}
+
+.technology-heading h3 {
+    font: 700 clamp(1.7rem,3vw,2.4rem) "Outfit", sans-serif;
+}
+
+.technology-heading h3 span {
+    color: var(--purple);
+}
+
+.technology-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 16px;
+}
+
+.technology-card {
+    padding: 24px;
+    border: 1px solid #e1e5ed;
+    border-radius: 15px;
+    background: #f7f8fb;
+}
+
+.technology-card > span {
+    color: var(--purple);
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+
+.technology-card h4 {
+    margin: 12px 0 8px;
+    font: 700 1.15rem "Outfit", sans-serif;
+}
+
+.technology-card p {
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.7;
+}
+
 /* IMPACT */
 
 .impact {
@@ -1619,28 +1669,99 @@ h2 span {
     line-height: 1.8;
 }
 
-.upload-box {
-    border: 1px dashed #777;
-    border-radius: 15px;
-    padding: 35px;
-    text-align: center;
-    background: #202f4a;
-}
-
-.upload-icon {
-    font-size: 2.5rem;
+.prototype-copy h3 {
+    margin: 22px 0 7px;
     color: var(--lime);
+    font: 700 1rem "Outfit", sans-serif;
 }
 
-.upload-box h3 {
-    margin: 15px 0 10px;
+.prototype-points {
+    list-style: none;
+    margin-top: 8px;
 }
 
-.upload-box p {
+.prototype-points li {
+    position: relative;
+    padding: 7px 0 7px 20px;
+    color: #d2d9e6;
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+.prototype-points li:before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: var(--lime);
+    font-weight: 700;
+}
+
+.campaign-flyer {
+    padding: 28px;
+    border: 8px solid #fff;
+    border-radius: 10px;
+    background: #fbf6e8;
+    color: var(--ink);
+    box-shadow: 0 22px 45px #0004;
+    transform: rotate(1deg);
+}
+
+.flyer-kicker {
+    margin-bottom: 12px;
+    color: #566177;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.campaign-flyer h3 {
+    color: var(--ink);
+    font: 900 clamp(2.2rem,4vw,3.7rem)/.9 "Outfit", sans-serif;
+    letter-spacing: -.05em;
+}
+
+.campaign-flyer h3 span {
+    color: #6758e8;
+}
+
+.flyer-road-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 18px 0;
+}
+
+.flyer-slogan {
+    padding: 13px;
+    background: var(--ink);
+    color: #fff;
+    font: 800 .88rem/1.45 "Outfit", sans-serif;
+    letter-spacing: .025em;
+}
+
+.flyer-message {
+    margin: 14px 0;
+    color: #4e5e75;
     font-size: .82rem;
-    color: #aaa;
-    line-height: 1.7;
-    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.flyer-callout {
+    padding: 11px;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-align: center;
+}
+
+.flyer-audience {
+    margin-top: 12px;
+    color: #566177;
+    font-size: .62rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 /* FOOTER */
@@ -1773,6 +1894,14 @@ button:focus-visible {
     .approach-grid {
         grid-template-columns: repeat(2,1fr);
     }
+
+    .technology-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .technology-card:last-child {
+        grid-column: 1/-1;
+    }
 }
 
 /* MOBILE */
@@ -1890,6 +2019,24 @@ button:focus-visible {
     .upload-panel {
         grid-template-columns: 1fr;
         gap: 25px;
+    }
+
+    .technology-section {
+        margin-top: 45px;
+        padding: 25px;
+    }
+
+    .technology-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .technology-card:last-child {
+        grid-column: auto;
+    }
+
+    .campaign-flyer {
+        padding: 22px;
+        transform: none;
     }
 
     .photo-strip {
