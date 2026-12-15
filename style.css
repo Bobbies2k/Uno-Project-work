@@ -983,7 +983,7 @@ h2 span {
 
 .approach-grid {
     display: grid;
-    grid-template-columns: repeat(4,1fr);
+    grid-template-columns: repeat(2,1fr);
     gap: 14px;
 }
 
@@ -1004,26 +1004,24 @@ h2 span {
     box-shadow: 0 18px 35px rgba(23,36,59,.1);
 }
 
-.approach-card > span {
-    font-size: .7rem;
-    color: #999;
-}
-
-.card-icon {
-    font-size: 2rem;
-    color: var(--purple);
-    margin: 24px 0;
-}
-
 .approach-card h3 {
     font: 600 1.25rem "Outfit", sans-serif;
     margin-bottom: 12px;
 }
 
-.approach-card p {
+.approach-card ol {
+    padding-left: 1.25rem;
     font-size: .85rem;
     color: #59677c;
     line-height: 1.7;
+}
+
+.approach-card li + li {
+    margin-top: 12px;
+}
+
+.approach-card strong {
+    color: var(--ink);
 }
 
 .small-note {
