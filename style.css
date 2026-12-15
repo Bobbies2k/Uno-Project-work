@@ -918,8 +918,30 @@ h2 span {
 
 /* APPROACH */
 
+.approach .section-heading {
+    margin-bottom: 25px;
+}
+
 .section-heading {
     margin-bottom: 50px;
+}
+
+.approach-overview {
+    max-width: 760px;
+    margin-bottom: 30px;
+    padding-left: 18px;
+    border-left: 3px solid var(--purple);
+}
+
+.approach-overview h3 {
+    margin-bottom: 7px;
+    color: var(--purple);
+    font: 700 1rem "Outfit", sans-serif;
+}
+
+.approach-overview p {
+    color: var(--muted);
+    line-height: 1.8;
 }
 
 .section-heading p,
